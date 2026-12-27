@@ -9,7 +9,7 @@ if [ -f work/pg/PG_VERSION ]; then
   fi
   export DATABASE_URL="postgresql://$USER@localhost:56347/relay?host=$PWD/work/pg"
 fi
-if [ -z "${OTARI_API_KEY:-}" ] && ! curl -fsS http://127.0.0.1:18765/health >/dev/null 2>&1; then
+if [ -z "${OPENROUTER_API_KEY:-}" ] && ! curl -fsS http://127.0.0.1:18765/health >/dev/null 2>&1; then
   if [ -f work/qwen.gguf ] && command -v llama-server >/dev/null; then
     npm run model >work/model.log 2>&1 &
     for i in {1..30}; do

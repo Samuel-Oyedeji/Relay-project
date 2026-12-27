@@ -1,3 +1,9 @@
+export const routerUrl = "https://openrouter.ai/api/v1";
+export function modelName() {
+  return process.env.OPENROUTER_API_KEY
+    ? process.env.OPENROUTER_MODEL || "openai/gpt-4.1-mini"
+    : "qwen2.5-0.5b";
+}
 const limits = new Map();
 setInterval(() => limits.clear(), 3600000).unref();
 export async function gateway(req, res) {
@@ -6,31 +12,30 @@ export async function gateway(req, res) {
   if (count >= 180)
     return res.status(429).type("text").send("Hourly model limit reached.");
   limits.set(key, count + 1);
-  const otari = process.env.OTARI_API_KEY;
-  const url = otari
-    ? otari.startsWith("otk_v1_eu_")
-      ? "https://eu.api.otari.ai/api/v1"
-      : "https://api.otari.ai/api/v1"
-    : "http://127.0.0.1:18765/v1";
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  const url = apiKey ? routerUrl : "http://127.0.0.1:18765/v1";
   const { messages, tools } = req.body;
   if (!Array.isArray(messages)) return res.sendStatus(400);
   const body = {
     messages,
     tools,
+    ...(apiKey && tools?.length
+      ? { provider: { require_parameters: true } }
+      : {}),
     stream: true,
-    model: otari ? process.env.OTARI_MODEL : "qwen2.5-0.5b",
+    model: modelName(),
     temperature: 0,
     max_tokens: 160,
     stream_options: { include_usage: true },
   };
   if (
-    otari &&
+    apiKey &&
     messages.at(-1)?.role === "user" &&
     tools?.length === 1 &&
     tools[0].function?.name === "website_read_state"
   )
     body.tool_choice = "required";
-  if (!otari) {
+  if (!apiKey) {
     const requested =
       /^(?:please )?(?:open|record|start) (?:a |the )?(?:rescue )?review/i.test(
         messages.at(-1)?.content || "",
@@ -61,7 +66,7 @@ export async function gateway(req, res) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(otari ? { Authorization: "Bearer " + otari } : {}),
+        ...(apiKey ? { Authorization: "Bearer " + apiKey } : {}),
       },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
@@ -74,7 +79,7 @@ export async function gateway(req, res) {
     console.error(String(e));
     if (!res.headersSent) res.status(503).type("text");
     res.end(
-      "Inference unavailable. Start the local model or configure the Otari gateway.",
+      "Inference unavailable. Start the local model or configure the OpenRouter gateway.",
     );
   }
 }

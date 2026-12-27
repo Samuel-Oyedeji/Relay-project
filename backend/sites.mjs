@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import pg from "pg";
 import { names, codes, close } from "../packages/relaykit/sites.mjs";
-import { gateway } from "./gateway.mjs";
+import { gateway, routerUrl, modelName } from "./gateway.mjs";
 const hosted =
   process.env.VERCEL === "1" ||
   process.env.RELAY_HOSTED === "1" ||
@@ -13,8 +13,7 @@ if (!hosted) fs.mkdirSync("work", { recursive: true });
 else
   for (const name of [
     "DATABASE_URL",
-    "OTARI_API_KEY",
-    "OTARI_MODEL",
+    "OPENROUTER_API_KEY",
     "ORIGINS",
     "COOKIE_DOMAIN",
   ])
@@ -37,11 +36,11 @@ if (!hosted) {
 }
 const basePort = Number(process.env.PORT || 4173);
 const origins =
-  process.env.ORIGINS?.split(",").map((x) => x.trim()) ||
+  (process.env.ORIGINS || undefined)?.split(",").map((x) => x.trim()) ||
   names.map((_, i) => "http://localhost:" + (basePort + i));
 if (hosted) {
-  if (!/^[1-9][0-9]*$/.test(process.env.OTARI_HOURLY_LIMIT || "500"))
-    throw Error("Invalid OTARI_HOURLY_LIMIT");
+  if (!/^[1-9][0-9]*$/.test(process.env.OPENROUTER_HOURLY_LIMIT || "500"))
+    throw Error("Invalid OPENROUTER_HOURLY_LIMIT");
   const parent = process.env.COOKIE_DOMAIN.replace(/^\./, "");
   if (
     new Set(origins).size !== 5 ||
@@ -299,7 +298,7 @@ for (const [id, url] of origins.entries()) {
       base_url: url + "/inference",
       publisher_funded: true,
       mock: false,
-      byok_router: "https://api.otari.ai/api/v1",
+      byok_router: routerUrl,
     },
     allowed_peers: origins.filter((o) => o !== url),
     peer_policy: { mode: "closed", deny_origins: [] },
@@ -313,7 +312,7 @@ for (const [id, url] of origins.entries()) {
   };
   const network = {
     metadata: { description: desc },
-    llm_config: { model_name: process.env.OTARI_MODEL || "qwen2.5-0.5b" },
+    llm_config: { model_name: modelName() },
     max_steps: 12,
     tools: [
       {
@@ -406,7 +405,7 @@ for (const [id, url] of origins.entries()) {
           "quota:" + hour,
           (state) => (state.calls = (state.calls || 0) + 1),
         );
-        if (used > Number(process.env.OTARI_HOURLY_LIMIT || 500))
+        if (used > Number(process.env.OPENROUTER_HOURLY_LIMIT || 500))
           return res
             .status(429)
             .type("text")

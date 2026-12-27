@@ -36,12 +36,12 @@ The database stores fictional workspace state and usage counters. Expired worksp
 delete from public.relay_state where expires <= extract(epoch from now()) * 1000;
 ~~~
 
-## 3. Get OTARI_API_KEY and OTARI_MODEL
+## 3. Set up OpenRouter
 
-1. Sign in at [Mozilla Otari](https://otari.ai/) and select your organization and workspace. If you received a challenge credit voucher, redeem it on the [billing page](https://otari.ai/dashboard#/organization/billing).
-2. Open API keys, create a dedicated key named Relay production and set a spending limit. Check that the key remains valid through judging. Save the full key in your password manager and enter it in Vercel as **OTARI_API_KEY**. Relay selects the EU endpoint for keys starting with `otk_v1_eu_` and the standard endpoint otherwise.
-3. Choose a model your workspace can use with streaming chat completions and tool calls. Copy its exact provider/model identifier into **OTARI_MODEL**. The challenge's [Otari integration guide](https://github.com/cognizant-ai-labs/agentic-web/blob/a5efcf59148eebb7f37a97874532f9f6d03637df/docs/providers/otari.md) uses `alibaba/qwen3.8-flash`. Check availability in your own account.
-4. Optionally set **OTARI_HOURLY_LIMIT** to a positive integer. Default 500. This caps model requests per UTC hour across all five hosted sites. One rescue makes multiple requests. Keep an independent provider budget because the public demo consumes your credits. [Otari budgets](https://otari.ai/docs/guides/budgets)
+1. Sign in to [OpenRouter](https://openrouter.ai/) and check [credits](https://openrouter.ai/settings/credits). The default model uses paid credits.
+2. Open [Keys](https://openrouter.ai/settings/keys), create a dedicated Relay key and set a spending limit. Save the key securely and enter it as **OPENROUTER_API_KEY** on the server.
+3. Relay defaults to [openai/gpt-4.1-mini](https://openrouter.ai/openai/gpt-4.1-mini). To change it, set **OPENROUTER_MODEL** to an exact model ID with streaming, tool calls and required tool choice. Test the full rescue after changing models.
+4. Optionally set **OPENROUTER_HOURLY_LIMIT** to a positive integer. The default is 500 requests per UTC hour across the five hosted sites. Each rescue makes multiple requests. Keep the provider spending cap in place.
 
 ## 4. Configure Vercel
 
@@ -51,11 +51,11 @@ delete from public.relay_state where expires <= extract(epoch from now()) * 1000
 | Name | Source | Required |
 |---|---|---|
 | DATABASE_URL | Supabase transaction pooler URI, secret | Yes |
-| OTARI_API_KEY | Dedicated Otari key, secret | Yes |
-| OTARI_MODEL | Model ID from your workspace | Yes |
+| OPENROUTER_API_KEY | Dedicated OpenRouter key, secret | Yes |
+| OPENROUTER_MODEL | Model ID, defaults to `openai/gpt-4.1-mini` | Optional |
 | ORIGINS | Five ordered origins from step 1 | Yes |
 | COOKIE_DOMAIN | Shared parent from step 1 | Yes |
-| OTARI_HOURLY_LIMIT | Your desired shared request ceiling | Optional |
+| OPENROUTER_HOURLY_LIMIT | Your desired shared request ceiling | Optional |
 
 3. Deploy. In **Settings → Domains**, add all five domains to this same project. Assign each to Production. Do not redirect one to another. Enter the exact DNS records Vercel shows at your DNS provider. Wait for all five to show valid configuration and HTTPS. [Vercel domain instructions](https://vercel.com/docs/domains/working-with-domains/add-a-domain)
 4. Ensure public access on all five production domains. Login protection will block peer discovery. Test the Palm Table custom domain, since unlisted preview hosts cannot select a Relay site.
@@ -65,11 +65,20 @@ delete from public.relay_state where expires <= extract(epoch from now()) * 1000
 
 For local development, leave `ORIGINS` and `COOKIE_DOMAIN` unset. Open `http://localhost:4173` and use `localhost` for all five sites so they share the same `relay_demo` cookie. Mixing `localhost` and `127.0.0.1` breaks that sharing. To change the starting port, set `PORT`. The other four sites use the next four ports.
 
+To test OpenRouter locally, add the key and optional model to the ignored `.env` file. Run the following commands on macOS or Linux to keep production domains and the hosted database out of the local test. The empty overrides apply only to that server process. The normal npm scripts only read exported server variables.
+
+~~~sh
+npm run build
+ORIGINS= COOKIE_DOMAIN= DATABASE_URL= node --env-file=.env --experimental-strip-types server.ts
+~~~
+
+Open Palm Table and verify that Agent activity shows your OpenRouter model. If it shows Qwen 0.5B, check that the key is set and restart the server.
+
 Run `npm run dev` with `DATABASE_URL` unset to use SQLite in `work/relay.sqlite`. To use PostgreSQL locally, export `DATABASE_URL` before starting the server. Follow the [local inference instructions](README.md#fresh-checkout) to run the model. Neither environment needs Supabase client keys or an R2 bucket.
 
 ## 5. Verify the live deployment
 
-Visit each hostname's `/agent-manifest.json` and check that the network names are palm, cedar, bridge, grove and swift respectively. Open the donor site in a fresh browser profile. Find recipients, change Cedar to 20, recheck, accept Grove, reserve, pick up, record the three receipts and reload. Verify the activity log shows seven agent responses and no direct bridge fallback. Check Otari usage after the test.
+Visit each hostname's `/agent-manifest.json` and check that the network names are palm, cedar, bridge, grove and swift respectively. Open the donor site in a fresh browser profile. Find recipients, change Cedar to 20, recheck, accept Grove, reserve, pick up, record the three receipts and reload. Verify the activity log shows seven agent responses and no direct bridge fallback. Check OpenRouter usage after the test.
 
 For an automated smoke test, run from the repository with Chrome installed. Substitute the same five non-secret addresses as ORIGINS. This creates a new simulated rescue and uses the hosted inference budget.
 
@@ -94,5 +103,5 @@ done
 | Blank workspace or config.js returns 404 | Exact custom hostname and ORIGINS order. Inspect Vercel function logs for missing variables. |
 | Capacity changes disappear between sites | Check that all five sites receive the same `relay_demo` cookie. Verify COOKIE_DOMAIN, shared parent, HTTPS, browser profile and domain redirects. Clear old cookies after changing the parent. |
 | State request fails | SQL setup, pooler username, password encoding, TLS and database availability. |
-| Direct bridge fallback | Check provider budget, region, model ID and support for streaming tool calls. A completed route alone does not prove successful inference. |
+| Direct bridge fallback | Check provider budget, model ID and support for streaming tool calls. A completed route alone does not prove successful inference. |
 | 429 | Check the shared request ceiling and provider budget. |

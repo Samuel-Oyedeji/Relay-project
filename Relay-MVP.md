@@ -139,7 +139,7 @@ Use original vector artwork for the MVP. No uploads are needed. If partner image
 |---|---|
 | Web | TypeScript, React, Vite, Tailwind, accessible dialog primitives, SVG route |
 | Agent execution | Cognizant reference JavaScript runtime in the browser, resolved Neuro SAN network JSON |
-| Inference | Otari through a restricted OpenAI-compatible server gateway for hosted demo sessions. Preserve the standard runtime router and visitor-key configuration for testing |
+| Inference | OpenRouter through a restricted OpenAI-compatible server gateway for hosted demo sessions. Preserve the standard runtime router and visitor-key configuration for testing |
 | APIs | Node.js TypeScript handlers on each site's own origin, Zod schemas, generated JSON Schema for tools |
 | Workspace and storage | Guest cookie across five sites, SQLite locally or PostgreSQL via DATABASE_URL, Supabase Postgres in production |
 | Hosting | Five distinct HTTPS origins from three app builds. Same-origin API routes on each. One Supabase project with per-site database roles for the MVP |
@@ -311,6 +311,6 @@ The following are design hypotheses drawn from public work. Use them to choose e
 
 Use genuine browser footage. Edit waits for length without implying instant execution. Narrate personally in English. Keep the video under two minutes, make it public on YouTube and avoid unlicensed media and third-party trademarks.
 
-**Submission package** — Public working site, open-source repository, written explanation, testing steps, screenshots of the changed plan and receipts, video URL and RelayKit link. If using Otari, provide the account email in the submission form and describe a real issue and suggested improvement. Keep access free through judging. Verify the [Devpost listing](https://cognizant-agenticweb.devpost.com/) before submission. Listed deadline is 11 January 2027 at 16:00 UTC, 17:00 Lagos.
+**Submission package** — Public working site, open-source repository, written explanation, testing steps, screenshots of the changed plan and receipts, video URL and RelayKit link. Keep access free through judging. Verify the [Devpost listing](https://cognizant-agenticweb.devpost.com/) before submission. Listed deadline is 11 January 2027 at 16:00 UTC, 17:00 Lagos.
 
 **Technical references** — [Agentic web repository](https://github.com/cognizant-ai-labs/agentic-web) · [Network specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md) · [Conformance suite](https://github.com/cognizant-ai-labs/agentic-web/tree/main/conformance)
