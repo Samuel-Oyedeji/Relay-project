@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": { "api/relay.mjs": { "maxDuration": 60 } },
+  "rewrites": [
+    { "source": "/config.js", "destination": "/api/relay?route=config.js" },
+    {
+      "source": "/agent-manifest.json",
+      "destination": "/api/relay?route=agent-manifest.json"
+    },
+    { "source": "/links.json", "destination": "/api/relay?route=links.json" },
+    {
+      "source": "/bridge/agent-manifest.json",
+      "destination": "/api/relay?route=bridge/agent-manifest.json"
+    },
+    {
+      "source": "/:name(palm|cedar|bridge|grove|swift).network.json",
+      "destination": "/api/relay?route=:name.network.json"
+    },
+    {
+      "source": "/api/:action(state|save|reset|offer|status|review|release|confirm|hold|handoff|correct|edit)",
+      "destination": "/api/relay?route=api/:action"
+    },
+    {
+      "source": "/inference/chat/completions",
+      "destination": "/api/relay?route=inference/chat/completions"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/runtime/(.*)",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    }
+  ]
+}
