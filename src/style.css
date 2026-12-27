@@ -1364,3 +1364,14 @@ dialog {
     padding: 8px 0;
   }
 }
+
+/* Keep the full-bleed map interactive beside the floating desktop panel. */
+@media (min-width: 901px) {
+  .canvas .grid {
+    pointer-events: none;
+  }
+  .canvas .mapcard,
+  .canvas .panel {
+    pointer-events: auto;
+  }
+}

@@ -39,6 +39,10 @@ try {
     /50 meals[\s\S]*70 meals/,
   );
   console.log("first", await p.locator(".route").innerText());
+  // A transparent layout layer must never block the actual map marker.
+  await p.locator(".m1").click({ timeout: 5000 });
+  await wait(p, "Open Cedar Kitchen");
+  await click(p, "Close");
   const q = await ctx.newPage();
   await q.goto(url(1));
   await click(q, "Edit capacity");
