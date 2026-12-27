@@ -1,6 +1,6 @@
 # Deploy Relay on Vercel
 
-Deploy **one project with five HTTPS domains**. Each hostname selects a different website, agent manifest and set of actions. All five share a guest sandbox using a cookie scoped to a parent domain you control. The public demo does not require a login.
+Deploy **one project with five HTTPS domains**. Each hostname selects a different website, agent manifest and set of actions. Both local and hosted Relay use guest workspaces. The five sites share a workspace through the browser’s `relay_demo` cookie. Open them in the same browser profile to follow one rescue. Use a separate profile for an independent workspace.
 
 ## 1. Choose the five addresses
 
@@ -25,7 +25,7 @@ https://palm.relay.example.com,https://cedar.relay.example.com,https://bridge.re
 ## 2. Get DATABASE_URL from Supabase
 
 1. Open the [Supabase dashboard](https://supabase.com/dashboard) and create a dedicated project. Save its database password in your password manager. Pick a region near the Vercel function.
-2. Open **SQL Editor → New query**. Paste [supabase/setup.sql](supabase/setup.sql) and run it once. This creates the state table, enables [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) and removes anonymous and signed-in Data API access. Relay connects server-side as the database owner. Do not create a public read/write policy.
+2. Open **SQL Editor → New query**. Paste [supabase/setup.sql](supabase/setup.sql) and run it once. This creates `public.relay_state`, the only table Relay needs, enables [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) and removes anonymous and signed-in Data API access. Relay connects server-side as the database owner. Do not create a public read/write policy.
 3. In the project, select **Connect**, choose the PostgreSQL connection string and select **Transaction pooler** for serverless use. Copy the URI with port **6543**. Preserve its exact username, pooler host and database name. [Supabase pooler guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
 4. Replace the entire password placeholder with the database password. URL-encode reserved characters in the password only, once. For example, `@` becomes `%40`. Require TLS with `?sslmode=require` or append `&sslmode=require` if other parameters exist.
 5. Save the complete URI as **DATABASE_URL** in Vercel. A Supabase dashboard URL, publishable key or service-role JWT cannot substitute for this URI.
@@ -61,9 +61,11 @@ delete from public.relay_state where expires <= extract(epoch from now()) * 1000
 4. Ensure public access on all five production domains. Login protection will block peer discovery. Test the Palm Table custom domain, since unlisted preview hosts cannot select a Relay site.
 5. Redeploy when changing any variable. Keep secrets out of client code, Git, screenshots, chat and any variable starting with `VITE_`. [Vercel environment variables](https://vercel.com/docs/environment-variables)
 
-### Local-only variables
+### Local guest workspaces
 
-Leave **PORT**, **OPERATOR_PASSWORD** and **BETTER_AUTH_SECRET** out of the Vercel demo. Locally, PORT defaults to 4173. The other four ports follow sequentially. `npm run local` generates a sandbox password and Better Auth signing secret under the ignored work directory. For a separate local setup, generate independent random values using `openssl rand -hex 32` twice and export them before first startup. Better Auth operator accounts are local only. Hosted visitors use a guest sandbox. No R2 bucket or Supabase client keys are needed.
+For local development, leave `ORIGINS` and `COOKIE_DOMAIN` unset. Open `http://localhost:4173` and use `localhost` for all five sites so they share the same `relay_demo` cookie. Mixing `localhost` and `127.0.0.1` breaks that sharing. To change the starting port, set `PORT`. The other four sites use the next four ports.
+
+Run `npm run dev` with `DATABASE_URL` unset to use SQLite in `work/relay.sqlite`. To use PostgreSQL locally, export `DATABASE_URL` before starting the server. Follow the [local inference instructions](README.md#fresh-checkout) to run the model. Neither environment needs Supabase client keys or an R2 bucket.
 
 ## 5. Verify the live deployment
 
@@ -90,7 +92,7 @@ done
 | Symptom | Check |
 |---|---|
 | Blank workspace or config.js returns 404 | Exact custom hostname and ORIGINS order. Inspect Vercel function logs for missing variables. |
-| Capacity changes disappear between sites | COOKIE_DOMAIN, shared parent, HTTPS, same browser profile and no domain redirects. Clear old cookies after changing the parent. |
+| Capacity changes disappear between sites | Check that all five sites receive the same `relay_demo` cookie. Verify COOKIE_DOMAIN, shared parent, HTTPS, browser profile and domain redirects. Clear old cookies after changing the parent. |
 | State request fails | SQL setup, pooler username, password encoding, TLS and database availability. |
 | Direct bridge fallback | Check provider budget, region, model ID and support for streaming tool calls. A completed route alone does not prove successful inference. |
 | 429 | Check the shared request ceiling and provider budget. |

@@ -1,11 +1,8 @@
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
-import { randomUUID, randomBytes } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import pg from "pg";
-import { betterAuth } from "better-auth";
-import { getMigrations } from "better-auth/db/migration";
-import { toNodeHandler } from "better-auth/node";
 import { names, codes, close } from "../packages/relaykit/sites.mjs";
 import { gateway } from "./gateway.mjs";
 const hosted =
@@ -58,40 +55,6 @@ if (hosted) {
   )
     throw Error("Expected five canonical HTTPS origins beneath COOKIE_DOMAIN");
 }
-async function localAuth() {
-  const secretPath = "work/auth-secret";
-  if (!fs.existsSync(secretPath))
-    fs.writeFileSync(secretPath, randomBytes(40).toString("hex"), {
-      mode: 0o600,
-    });
-  const secret =
-    process.env.BETTER_AUTH_SECRET || fs.readFileSync(secretPath, "utf8");
-  const opts = {
-    database: db,
-    secret,
-    baseURL: origins[0],
-    emailAndPassword: { enabled: true, disableSignUp: true },
-    advanced: { cookiePrefix: "relayoperator" },
-  };
-  await (await getMigrations(opts)).runMigrations();
-  const auth = betterAuth(opts);
-  if (process.env.OPERATOR_PASSWORD) {
-    const seedAuth = betterAuth({
-      ...opts,
-      emailAndPassword: { enabled: true },
-    });
-    for (let code of codes) {
-      const email = code + "@relay.test";
-      const ctx = await seedAuth.$context;
-      if (!(await ctx.internalAdapter.findUserByEmail(email)))
-        await seedAuth.api.signUpEmail({
-          body: { email, name: code, password: process.env.OPERATOR_PASSWORD },
-        });
-    }
-  }
-  return auth;
-}
-const auth = hosted ? null : await localAuth();
 const check = (ok, msg = "Invalid request") => {
   if (!ok) throw Error(msg);
 };
@@ -392,7 +355,6 @@ for (const [id, url] of origins.entries()) {
     } else res.set("Access-Control-Allow-Origin", "*");
     next();
   });
-  if (!id && auth) app.all("/api/auth/*path", toNodeHandler(auth));
   app.use(express.json({ limit: "96kb" }));
   app.get("/agent-manifest.json", (_, res) => res.json(manifest));
   app.get("/" + code + ".network.json", (_, res) => res.json(network));
@@ -412,20 +374,15 @@ for (const [id, url] of origins.entries()) {
           origins,
           id,
           model: network.llm_config.model_name,
-          operator: !!auth && !!process.env.OPERATOR_PASSWORD,
         }),
     ),
   );
-  app.use(async (req, res, next) => {
+  app.use((req, res, next) => {
     if (!req.path.startsWith("/api/") && !req.path.startsWith("/inference"))
       return next();
     let sid = req.headers.cookie?.match(
       /(?:^|; )relay_demo=([a-f0-9-]{36})(?:;|$)/,
     )?.[1];
-    const operator = await auth?.api.getSession({
-      headers: new Headers({ cookie: req.headers.cookie || "" }),
-    });
-    if (operator) res.locals.role = codes.indexOf(operator.user.name);
     if (!sid || (req.path === "/api/reset" && req.method === "POST")) {
       sid = randomUUID();
       res.cookie("relay_demo", sid, {
@@ -436,7 +393,7 @@ for (const [id, url] of origins.entries()) {
         maxAge: 86400000,
       });
     }
-    res.locals.sid = operator ? "operators" : sid;
+    res.locals.sid = sid;
     next();
   });
   app.post(
@@ -513,17 +470,10 @@ for (const [id, url] of origins.entries()) {
           ["offer", "hold", "confirm", "release", "status"].includes(a),
           "Not allowed",
         );
-      const role = res.locals.role;
-      if (role !== undefined && !["state", "offer", "status"].includes(a))
-        check(
-          role ===
-            (["correct", "review", "edit", "handoff"].includes(a) ? id : 0),
-          "Only the responsible operator can do that.",
-        );
       const result = await update(res.locals.sid + ":" + code, (s) =>
         action(s, id, a, req.body),
       );
-      res.json(a === "state" ? { ...result, role } : result);
+      res.json(result);
     } catch (e) {
       res.status(409).json({ error: e.message });
     }

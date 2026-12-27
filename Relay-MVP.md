@@ -80,7 +80,7 @@ Show **Reserving 2 of 4**, then receipts for every confirmed recipient and drive
 
 ### D. Complete the run
 
-The driver confirms the actual quantity collected. Each recipient records a matching receipt on its own site. The donor dashboard fetches these receipts and shows **Picked up**, **In transit** and **Delivered** separately. Display a final summary with delivered quantities by partner and a downloadable redacted JSON record. If counts differ, show **Needs review**, retain actual counts and require an operator to resolve the discrepancy.
+The driver confirms the actual quantity collected. Each recipient records a matching receipt on its own site. The donor dashboard fetches these receipts and shows **Picked up**, **In transit** and **Delivered** separately. Display a final summary with delivered quantities by partner and a downloadable redacted JSON record. If counts differ, show **Needs review**, retain actual counts and require the guest to resolve the discrepancy.
 
 ### E. Inspect, reset and repeat
 
@@ -141,7 +141,7 @@ Use original vector artwork for the MVP. No uploads are needed. If partner image
 | Agent execution | Cognizant reference JavaScript runtime in the browser, resolved Neuro SAN network JSON |
 | Inference | Otari through a restricted OpenAI-compatible server gateway for hosted demo sessions. Preserve the standard runtime router and visitor-key configuration for testing |
 | APIs | Node.js TypeScript handlers on each site's own origin, Zod schemas, generated JSON Schema for tools |
-| Identity and storage | Better Auth email/password for seeded operators, Supabase Postgres for application and auth tables |
+| Workspace and storage | Guest cookie across five sites, SQLite locally or PostgreSQL via DATABASE_URL, Supabase Postgres in production |
 | Hosting | Five distinct HTTPS origins from three app builds. Same-origin API routes on each. One Supabase project with per-site database roles for the MVP |
 | Quality | pnpm workspace, Vitest, Playwright, official site and partner checkers, GitHub Actions |
 
@@ -156,7 +156,7 @@ apps/courier               availability, reservations, pickup
 packages/relaykit          schemas, solver, fixtures, network templates
 packages/runtime-adapter   reference runtime integration and event handling
 packages/ui                accessible components and design tokens
-packages/server            shared auth, validation and reservation primitives
+packages/server            shared session handling, validation and reservation primitives
 supabase/migrations        schema, roles, constraints, seed and reset
 tests/e2e                  five-origin browser tests
 docs                       protocol, setup, sample traces and demo
@@ -164,11 +164,11 @@ docs                       protocol, setup, sample traces and demo
 
 ### Access model
 
-- Public visitors receive a fresh, time-limited sandbox. A demo session broker issues short-lived, single-use, audience-bound launch codes for partner tabs. Redeem over HTTPS, remove from the address bar and set a host-only secure HttpOnly session cookie. Keep credentials out of model context. The scenario ID alone grants no access.
+- Local and hosted visitors receive an isolated guest workspace. The server issues a random HttpOnly `relay_demo` cookie shared across the five sites. Use Secure cookies over HTTPS and keep cookie values out of model context.
 - For embedded partner actions, use the reference confirmation popup with first-party authorization. If cross-site storage is blocked, open the partner as a top-level page and resume via a verified receipt. Validate exact caller origin, window source and request nonce. Never rely on third-party cookies.
-- Operators sign in through Better Auth on their own site. Disable public sign-up. Seed donor manager, recipient manager and dispatcher accounts from environment-provided credentials. Check membership, role and scenario on every mutation. Better Auth owns identity. Do not create a second Supabase Auth session.
-- Use restricted server database roles, separate auth tables and tenant policies. No browser database writes or service-role key. Protect mutations against CSRF, enforce input limits and rate-limit the demo gateway by session and IP. Cap model calls and spend, surface exhaustion and keep credentials out of logs. No arbitrary model forwarding.
-- Use a 24-hour sandbox lifetime and scheduled cleanup. Keep demo data separate from operator data. No names of beneficiaries, private addresses or live location histories.
+- Guests can use every site within their own workspace. Scope each mutation to the guest workspace and validate the originating site and action.
+- Use restricted server database roles, and tenant policies. No browser database writes or service-role key. Protect mutations against CSRF, enforce input limits and rate-limit the demo gateway by session and IP. Cap model calls and spend, surface exhaustion and keep credentials out of logs. No arbitrary model forwarding.
+- Use a 24-hour sandbox lifetime and scheduled cleanup. No names of beneficiaries, private addresses or live location histories.
 
 ## 6. Agent and web contracts
 
@@ -236,7 +236,7 @@ Use UUID primary keys, timestamps and scenario scope on all operational records.
 
 | Table group | Essential fields |
 |---|---|
-| organizations, memberships | site origin, role, Better Auth user ID, organization ID |
+| organizations | site origin, role, organization ID |
 | scenarios | mode, owner session, demo clock, expiry |
 | donations | donor, quantity, category, handling, ready and cutoff times, status, version |
 | capacity_windows, vehicle_slots | owner, limit, category or vehicle, window, availability, version |
@@ -269,7 +269,7 @@ Protect the cross-site flow, recovery and receipts if time is tight. Cut image u
 - [ ] Test zero capacity, incompatible packaging, a late vehicle and unavailable model. Explain each blocked state with a next action.
 - [ ] Race two 50-pack holds against 50 spaces. Exactly one succeeds. Test expired holds, duplicate confirmations and a lost response after a committed write.
 - [ ] Reject or cancel a write. Verify no false receipt. Close the tab mid-reservation and recover without duplicate inventory changes.
-- [ ] Deny a peer connection and verify no request reaches it. Test malformed peer data, unauthorized role changes and isolation between scenarios.
+- [ ] Deny a peer connection and verify no request reaches it. Test malformed peer data, unauthorized cross-site changes and isolation between scenarios.
 - [ ] Complete 120 simulated handoffs. Repeat with a short receipt and prove the dashboard never claims full delivery.
 - [ ] Test 360px, 768px and desktop layouts, keyboard-only navigation, reduced motion and readable contrast.
 - [ ] Run the full Chrome conformance checker on every deployed site and partner checker on every directed dependency. Include a real model-key run via protected environment variables. Save redacted results.
@@ -281,7 +281,7 @@ node conformance/check_site.mjs "$SITE_URL"
 node skills/agentify-website/scripts/check_partner.mjs "$PEER_NETWORK_URL" --origin "$CALLER_ORIGIN"
 ~~~
 
-**Relay repository contract** — Provide working pnpm scripts for dev, db:migrate, db:seed, test, test:e2e, build and check:sites. Include an example environment file documenting site origins, scoped database URLs, Better Auth secrets and base URLs, gateway credentials, demo limits and checker keys. Keep server secrets out of frontend bundles. Document HTTPS local origins, setup, reset and deployment. Publish RelayKit with types, sample adapters, tests, a compatible open-source license and third-party notices.
+**Relay repository contract** — Provide working pnpm scripts for dev, db:migrate, db:seed, test, test:e2e, build and check:sites. Include an example environment file documenting site origins, scoped database URLs, gateway credentials, demo limits and checker keys. Keep server secrets out of frontend bundles. Document HTTPS local origins, setup, reset and deployment. Publish RelayKit with types, sample adapters, tests, a compatible open-source license and third-party notices.
 
 ## 9. Judging and demonstration
 

@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import fs from "node:fs";
 const url = (i) => "http://localhost:" + (Number(process.env.PORT || 4173) + i);
 function client() {
   let cookie = "";
@@ -13,10 +12,10 @@ function client() {
       },
       body: JSON.stringify(body),
     });
-    if (r.headers.getSetCookie().length)
-      cookie = [cookie, ...r.headers.getSetCookie().map((s) => s.split(";")[0])]
-        .filter(Boolean)
-        .join("; ");
+    const session = r.headers
+      .getSetCookie()
+      .find((s) => s.startsWith("relay_demo="));
+    if (session) cookie = session.split(";")[0];
     const data = await r.json();
     assert.equal(
       r.status,
@@ -39,14 +38,6 @@ await guest(1, "edit", { version: 2, limit: 30, open: true }, 409, 0);
 console.log(
   "PASS · guest isolation, stale write, unauthorized change, unmatched pickup, invalid reservation",
 );
-if (fs.existsSync("work/operator-password")) {
-  const operator = client();
-  await operator(0, "auth/sign-in/email", {
-    email: "cedar@relay.test",
-    password: fs.readFileSync("work/operator-password", "utf8").trim(),
-  });
-  assert.equal((await operator(1, "state")).role, 1);
-  await operator(2, "edit", { version: 1, limit: 0, open: true }, 409);
-  await operator(0, "auth/sign-out");
-  console.log("PASS · Better Auth sign-in, site role enforcement, sign-out");
-}
+await guest(0, "reset");
+assert.equal((await guest(1, "state")).free, 50);
+console.log("PASS · reset starts a fresh guest workspace across sites");

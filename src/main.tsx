@@ -814,50 +814,7 @@ function App() {
           {error && <p className="warn">{error}</p>}
           {modal === "account" && (
             <>
-              <p>
-                {model} ·{" "}
-                {state?.role != null
-                  ? names[state.role] + " operator"
-                  : "Guest sandbox"}
-              </p>
-              {window.relay.operator &&
-                id === 0 &&
-                (state?.role != null ? (
-                  <button
-                    className="light"
-                    onClick={() =>
-                      guard(async () => {
-                        await api("auth/sign-out");
-                        location.reload();
-                      })
-                    }
-                  >
-                    Sign out
-                  </button>
-                ) : (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const data = Object.fromEntries(
-                        new FormData(e.currentTarget),
-                      );
-                      guard(async () => {
-                        await api("auth/sign-in/email", data);
-                        location.reload();
-                      });
-                    }}
-                  >
-                    <label>
-                      Operator email
-                      <input required type="email" name="email" />
-                    </label>
-                    <label>
-                      Password
-                      <input type="password" required name="password" />
-                    </label>
-                    <button className="primary">Sign in</button>
-                  </form>
-                ))}
+              <p>{model} · Guest sandbox</p>
               <button
                 className="row"
                 onClick={() => {
@@ -908,14 +865,10 @@ function App() {
                 sandbox will expire automatically. Refresh other tabs after
                 resetting.
               </p>
-              {state?.role == null ? (
-                buttons("Reset demo", async () => {
-                  await api("reset");
-                  location.href = origins[0];
-                })
-              ) : (
-                <p>Sign out before resetting a guest demo.</p>
-              )}
+              {buttons("Reset demo", async () => {
+                await api("reset");
+                location.href = origins[0];
+              })}
             </>
           )}
           {modal === "edit" && (

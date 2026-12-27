@@ -2,8 +2,6 @@
 set -eu
 umask 077
 mkdir -p work
-if [ ! -e work/operator-password ]; then openssl rand -hex 16 > work/operator-password; fi
-export OPERATOR_PASSWORD=$(cat work/operator-password)
 if [ -f work/pg/PG_VERSION ]; then
   bin=$(echo work/tools/node_modules/@embedded-postgres/darwin-arm64/native/bin)
   if ! "$bin/pg_ctl" -D work/pg status >/dev/null; then
