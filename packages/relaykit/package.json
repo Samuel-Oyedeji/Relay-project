@@ -1,7 +1,34 @@
 {
   "name": "@relay-demo/relaykit",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Plan small, time-constrained food rescues with a single courier.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Samuel-Oyedeji/Relay-project.git",
+    "directory": "packages/relaykit"
+  },
   "type": "module",
-  "exports": "./index.ts",
-  "license": "Apache-2.0"
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "examples",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "example": "npm run build && node examples/sixth-site.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
 }

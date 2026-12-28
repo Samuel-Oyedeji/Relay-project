@@ -1375,3 +1375,165 @@ dialog {
     pointer-events: auto;
   }
 }
+
+/* Capacity checks follow the guest's consent and actual partner responses. */
+.signal {
+  stroke: #087458;
+  stroke-width: 3;
+  stroke-dasharray: 2 7;
+}
+.signal[data-phase="asking"] {
+  stroke: #0066d6;
+  stroke-dasharray: 12 9;
+  animation: sendCheck 0.85s linear infinite;
+}
+.signal:is([data-phase="failed"], [data-phase="direct"]) {
+  stroke: #99530a;
+}
+@keyframes sendCheck {
+  to {
+    stroke-dashoffset: -42;
+  }
+}
+#root .marker[data-phase] b {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+#root .marker[data-phase] em {
+  margin: 0;
+  background: none;
+  color: #087458;
+  font-size: 12px;
+  width: auto;
+  height: auto;
+}
+#root .marker[data-phase="asking"] em {
+  color: var(--green);
+}
+#root .marker[data-phase="asking"] span {
+  box-shadow:
+    0 0 0 7px #0066d633,
+    0 0 0 14px #0066d616;
+}
+#root .marker[data-phase="failed"] em {
+  color: #99530a;
+}
+.exchange {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.origin,
+.branch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.origin {
+  color: var(--green);
+  font-weight: 650;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--mint);
+}
+.origin span,
+.branch b {
+  margin-left: auto;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.branches {
+  margin: 0 0 12px 22px;
+}
+.branch {
+  position: relative;
+  padding: 12px 0 0 20px;
+}
+.branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: calc(50% - 6px);
+  height: 100%;
+  width: 15px;
+  border: solid #c4d5e6;
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 12px;
+}
+.branch:first-child::before {
+  height: calc(50% + 5px);
+}
+.branch i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e5f6ef;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.branch {
+  color: #087458;
+}
+.branch[data-phase="asking"] {
+  color: var(--green);
+}
+.branch[data-phase="asking"] i {
+  background: var(--mint);
+}
+.branch:is([data-phase="direct"], [data-phase="failed"]) {
+  color: #99530a;
+}
+.branch:is([data-phase="direct"], [data-phase="failed"]) i {
+  background: #fff1da;
+}
+.branch strong,
+.outcome strong {
+  color: #1d1d1f;
+  font-weight: 600;
+}
+.branch small {
+  display: block;
+  color: #546173;
+  font-size: 12px;
+}
+.outcome {
+  margin-top: 18px;
+  background: #f5f5f7;
+  border-radius: 14px;
+  padding: 14px;
+  color: #495667;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.outcome strong {
+  font-size: 15px;
+}
+@media (max-width: 490px) {
+  dialog:has(.exchange) {
+    padding: 16px;
+  }
+  .branches {
+    margin-left: 10px;
+  }
+  .branch {
+    padding-left: 13px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .branch::before {
+    width: 9px;
+  }
+  .branch i {
+    display: none;
+  }
+  .branch small {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal[data-phase="asking"] {
+    animation: none;
+  }
+}

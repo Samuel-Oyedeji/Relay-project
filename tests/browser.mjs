@@ -33,6 +33,11 @@ try {
   await p.setViewportSize({ width: 1360, height: 900 });
   await click(p, "Find recipients");
   await click(p, "Allow and search");
+  await p
+    .locator(".signal[data-phase=asking]")
+    .first()
+    .waitFor({ timeout: 10000 });
+  await p.screenshot({ path: "work/checking.png" });
   await wait(p, "Review and reserve");
   assert.match(
     await p.locator(".route").innerText(),
@@ -67,6 +72,18 @@ try {
   await click(p, "Agent activity");
   const trace = await p.locator("dialog").innerText();
   console.log(trace);
+  assert.equal(await p.locator(".branch[data-phase=agent]").count(), 4);
+  assert.match(trace, /50 → 20 meals/);
+  assert.match(trace, /15 min later/);
+  await p.screenshot({ path: "work/activity.png" });
+  await p.setViewportSize({ width: 375, height: 810 });
+  assert(
+    await p
+      .locator("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  );
+  await p.screenshot({ path: "work/activity-mobile.png" });
+  await p.setViewportSize({ width: 1360, height: 900 });
   assert(!trace.includes("fallback"));
   assert.equal(trace.match(/agent response/g)?.length, 7);
   await click(p, "Close");
@@ -84,6 +101,7 @@ try {
   await wait(p, "120 meals delivered");
   await p.reload();
   await wait(p, "120 meals delivered");
+  await p.screenshot({ path: "work/delivered.png" });
   console.log("PASS");
 } catch (e) {
   console.log((await p.locator("body").innerText()).slice(0, 1000));

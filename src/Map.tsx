@@ -1,3 +1,4 @@
+import { result, type Checks } from "./Exchange";
 import React, { useState } from "react";
 import {
   Plus,
@@ -8,7 +9,7 @@ import {
   Truck,
   MapPin,
 } from "lucide-react";
-import { names } from "../packages/relaykit";
+import { names } from "../packages/relaykit/index";
 const pts = [
   [25, 52],
   [47, 24],
@@ -33,14 +34,17 @@ const roads = [
 ];
 export function Map({
   plan,
+  checks,
   offers,
   show,
 }: {
   plan: any;
+  checks: Checks;
   offers: any[];
   show: any;
 }) {
   const [zoom, set] = useState(1);
+  const live = Object.values(checks).some((c) => c.phase === "asking");
   const stops = plan?.stops || [];
   const point = (id: number) => [pts[id][0] * 8, pts[id][1] * 5];
   const line = (a: number, b: number) => {
@@ -194,29 +198,47 @@ export function Map({
           >
             Lagos Lagoon
           </text>
-          {(stops.length ? stops.map((s: any) => s.id) : [1, 2]).map(
-            (id: number, i: number) => (
-              <path
-                key={id}
-                d={line(stops[i - 1]?.id || 0, id)}
-                stroke={stops.length ? "#007aff" : "#4389eb"}
-                vectorEffect="non-scaling-stroke"
-                strokeWidth={stops.length ? 6 : 4}
-                strokeLinecap="round"
-                strokeDasharray={plan?.run ? "" : "4 9"}
-                fill="none"
-              />
-            ),
-          )}
+          {live
+            ? Object.keys(checks)
+                .map(Number)
+                .map((i) => {
+                  const [x, y] = point(i);
+                  return (
+                    <path
+                      key={i}
+                      className="signal"
+                      data-phase={checks[i].phase}
+                      d={`M200 260 Q${(x + 200) / 2} ${Math.min(y, 260) - 60} ${x} ${y}`}
+                      fill="none"
+                      vectorEffect="non-scaling-stroke"
+                      strokeLinecap="round"
+                    />
+                  );
+                })
+            : (stops.length ? stops.map((s: any) => s.id) : [1, 2]).map(
+                (id: number, i: number) => (
+                  <path
+                    key={id}
+                    d={line(stops[i - 1]?.id || 0, id)}
+                    stroke={stops.length ? "#007aff" : "#4389eb"}
+                    vectorEffect="non-scaling-stroke"
+                    strokeWidth={stops.length ? 6 : 4}
+                    strokeLinecap="round"
+                    strokeDasharray={plan?.run ? "" : "4 9"}
+                    fill="none"
+                  />
+                ),
+              )}
         </svg>
         {pts.map(([x, y], i) => {
           const Icon = markers[i],
             stop = stops.find((s: any) => s.id === i),
             offer = offers.find((o) => o.id === i);
-          if (i === 3 && !offer) return null;
+          if (i === 3 && !offer && !(live && checks[i])) return null;
           return (
             <button
               key={i}
+              data-phase={live ? checks[i]?.phase : undefined}
               className={"marker m" + i}
               style={{ left: x + "%", top: y + "%", scale: 1 / zoom }}
               onClick={() => {
@@ -228,7 +250,9 @@ export function Map({
               </span>
               <b>
                 {names[i]}
-                {stop && <em>{stop.n}</em>}
+                {live
+                  ? checks[i] && <em>{result(checks[i])}</em>
+                  : stop && <em>{stop.n}</em>}
               </b>
             </button>
           );

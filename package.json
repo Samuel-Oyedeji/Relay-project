@@ -11,7 +11,9 @@
     "check:sites": "bash scripts/check.sh",
     "model": "llama-server -m work/qwen.gguf -c 8192 -np 2 --port 18765 -ngl 0 --jinja",
     "local": "bash scripts/local.sh",
-    "test:api": "node tests/api.mjs"
+    "test:api": "node tests/api.mjs",
+    "test:kit": "bash scripts/test-kit.sh",
+    "test:degraded": "node tests/degraded.mjs"
   },
   "keywords": [],
   "author": "",
@@ -29,5 +31,8 @@
     "react-dom": "^19.3.1",
     "tsx": "^4.23.16",
     "vite": "^8.4.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

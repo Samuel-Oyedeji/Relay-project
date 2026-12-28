@@ -1,4 +1,4 @@
-import { codes, names, close } from "../packages/relaykit";
+import { codes, names, close } from "../packages/relaykit/index";
 const { origins, id } = window.relay;
 export const events: any[] = [];
 export function log(title: string, detail: any = {}, ms?: number) {
@@ -55,6 +55,7 @@ export async function inspect(site: number, qty: number) {
   const entry = engine.actions.entries.get(url + "#read_state");
   if (!entry) throw Error("No declared read action from " + names[site]);
   let offer: any;
+  let direct = false;
   const execute = entry.execute;
   entry.execute = async (...args: any[]) => {
     offer = await execute(...args);
@@ -94,6 +95,7 @@ export async function inspect(site: number, qty: number) {
       Math.round(performance.now() - start),
     );
   } catch (e) {
+    direct = true;
     log(names[site] + " · direct bridge fallback", { reason: String(e) });
     if (!offer) offer = await execute({}, { requestId: crypto.randomUUID() });
   } finally {
@@ -113,5 +115,5 @@ export async function inspect(site: number, qty: number) {
     offer,
     Math.round(performance.now() - start),
   );
-  return offer;
+  return { offer, direct };
 }

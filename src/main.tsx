@@ -23,9 +23,17 @@ import {
   Download,
   LoaderCircle,
 } from "lucide-react";
+import { Exchange, type Checks } from "./Exchange";
 import { Map } from "./Map";
 import { api, events, inspect, log, runtime } from "./network";
-import { seed, clock, names, areas, routes, codes } from "../packages/relaykit";
+import {
+  seed,
+  clock,
+  names,
+  areas,
+  routes,
+  codes,
+} from "../packages/relaykit/index";
 import "@fontsource-variable/inter";
 
 import "./style.css";
@@ -65,6 +73,7 @@ function App() {
     [tick, T] = useState(0),
     [stale, F] = useState(false),
     [disabled, H] = useState<number[]>([]);
+  const [checks, setChecks] = useState<Checks>({});
   const { d, plan: p, offers } = w;
   const run = p?.run,
     items = p ? [...p.stops, { id: 4, n: p.total, v: p.van, time: 1050 }] : [];
@@ -188,13 +197,41 @@ function App() {
     H([]);
     M("consent");
   }
-  async function query(ids: number[]) {
+  async function query(ids: number[], extend = false) {
+    const next: Checks = extend ? { ...checks } : {};
+    for (const i of ids) {
+      next[i] = {
+        phase: "asking",
+        previous: offers.find((o: any) => o.id === i)?.free,
+      };
+      log(names[i] + " · capacity requested", {
+        meals: d.qty,
+        site: origins[i],
+      });
+    }
+    setChecks(next);
     return (
       await Promise.all(
         ids.map(async (i) => {
+          const start = performance.now();
+          const elapsed = () => Math.round(performance.now() - start);
           try {
-            return await inspect(i, d.qty);
+            const { offer, direct } = await inspect(i, d.qty);
+            setChecks((old) => ({
+              ...old,
+              [i]: {
+                ...old[i],
+                phase: direct ? "direct" : "agent",
+                free: offer.free,
+                elapsed: elapsed(),
+              },
+            }));
+            return offer;
           } catch (e) {
+            setChecks((old) => ({
+              ...old,
+              [i]: { phase: "failed", elapsed: elapsed() },
+            }));
             log(names[i] + " · unavailable", { reason: String(e) });
             return null;
           }
@@ -206,7 +243,7 @@ function App() {
     M("");
     B(extra ? "Checking Grove Centre" : "Checking partner availability");
     const list = extra
-      ? [...offers, ...(await query([3]))]
+      ? [...offers, ...(await query([3], true))]
       : await query([1, 2, 4].filter((i) => !disabled.includes(i)));
     const options = routes(d, list);
     const plan = options[0]
@@ -269,6 +306,7 @@ function App() {
       if (["Reserved", "Held"].includes(rec[x.id].status))
         await api("release", { run }, x.id);
     await save({ plan: null, offers: [] });
+    setChecks({});
     R({});
     F(false);
   }
@@ -500,7 +538,7 @@ function App() {
           <>
             <div className="grid">
               <section className="card mapcard">
-                <Map plan={p} offers={offers} show={open} />
+                <Map checks={checks} plan={p} offers={offers} show={open} />
                 <div className="legend">
                   <span>
                     <b />
@@ -775,16 +813,27 @@ function App() {
               View log <ArrowRight />
             </button>
           </header>
-          {events.slice(0, 2).map((ev, i) => (
-            <div key={i}>
+          {Object.values(checks).some((c) => c.phase === "asking") ? (
+            <div role="status">
               <span className="dot" />
-              {ev.title}
-              <small>
-                {ev.ms ? ev.ms + " ms · " : ""}
-                {ev.time}
-              </small>
+              Checking capacity ·{" "}
+              {
+                Object.values(checks).filter((c) => c.phase !== "asking").length
+              }{" "}
+              of {Object.keys(checks).length} replies
             </div>
-          ))}
+          ) : (
+            events.slice(0, 2).map((ev, i) => (
+              <div key={i}>
+                <span className="dot" />
+                {ev.title}
+                <small>
+                  {ev.ms ? ev.ms + " ms · " : ""}
+                  {ev.time}
+                </small>
+              </div>
+            ))
+          )}
         </section>
         <div className="bottom">
           <button
@@ -848,6 +897,15 @@ function App() {
           {modal === "activity" && (
             <>
               <p>Browser runtime · {model} · Lagos time</p>
+              {!id && Object.keys(checks).length > 0 && (
+                <Exchange
+                  checks={checks}
+                  qty={d.qty}
+                  plan={p}
+                  before={w.before}
+                  stale={stale}
+                />
+              )}
               {events.map((ev, i) => (
                 <details key={i}>
                   <summary>
@@ -890,6 +948,7 @@ function App() {
                     offers: [],
                     before: null,
                   });
+                  setChecks({});
                   M("");
                   F(false);
                 });

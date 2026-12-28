@@ -2,9 +2,13 @@
 
 A five-origin food rescue simulator. The public workspace is a guest sandbox with real browser agents, a deterministic route planner and persistent commitments. Every organization and delivery is fictional.
 
+**[Try the live rescue](https://palm.rellay.site/)** · [RelayKit package](packages/relaykit/README.md) · [Project story and test instructions](docs/DEVPOST.md)
+
+Watch the blue paths as Palm Table checks partner capacity. Open **Agent activity** to see each site's reply, elapsed time and the revised finish. Direct reads and unavailable sites have separate labels.
+
 **[Deploy on Vercel and configure all five sites](ENVIRONMENT.md)** · [Mobile layout](docs/mobile.png) · [Revised route](docs/relay.png)
 
-![Relay workspace](docs/workspace.png)
+![Live partner checks on the map](docs/gallery/checking.png)
 
 ## Run here
 
@@ -43,6 +47,8 @@ With the app running, use the following checks.
 
 ~~~sh
 npm test
+npm run test:kit
+npm run test:degraded
 node tests/api.mjs
 npm run test:browser
 npm run check:sites
@@ -56,7 +62,7 @@ The browser test runs the full scenario including reload in an isolated Chrome p
 - [RelayKit](packages/relaykit/index.ts) filters infeasible handoff schedules and ranks routes by meals served, stops and drive time. [Tests](tests/routes.test.ts) show how to use the functions independently.
 - [The site API](backend/sites.mjs) serves per-origin manifests, network JSON, guest workspaces, reservations, versions, expiry and receipts. PostgreSQL advisory locks serialize concurrent changes to each site's scenario record. The client sends reviewed commitments through a Relay-specific cross-origin JSON API. The runtime bridge handles reads. No LLM has direct database access.
 - [The model gateway](backend/gateway.mjs) caps requests and forwards inference to local llama.cpp or OpenRouter. [The UI](src/main.tsx) displays operational state, approval prompts and receipts. [The map](src/Map.tsx) is original illustrative SVG with synthetic journey times.
-- [Product specification](Relay-MVP.md) describes the broader target. The five sites share one trusted server and database. The demo uses cookies shared across localhost ports, one active donation per workspace, a fixed 17:30 van, one category, a fixed referral list, a session-only activity trace and explicit batch approval. Quick fill parses quantities and times locally. No uploads, actual dispatch, safety certification, third-party account provisioning or public deployment are included.
+- [Product specification](Relay-MVP.md) describes the broader target. The five sites share one trusted server and database. The demo uses cookies shared across localhost ports, one active donation per workspace, a fixed 17:30 van, one category, a fixed referral list, a session-only activity trace and explicit batch approval. Quick fill parses quantities and times locally. No uploads, actual dispatch, safety certification, third-party account provisioning or real partner integrations are included.
 - For public hosting use HTTPS, five same-site subdomains and reverse proxies preserving the Host header, configure ORIGINS and COOKIE_DOMAIN, restrict access to the database and inference gateway, and use unique credentials. Before real operations replace shared sandbox trust with separate identity and resource boundaries, add independent authorization of commitments, durable audit logging, incident handling and qualified food-handling review.
 
 The vendored runtime and bridge page come from [Cognizant agentic-web](https://github.com/cognizant-ai-labs/agentic-web/tree/a5efcf59148eebb7f37a97874532f9f6d03637df) under the [upstream license](public/COGNIZANT-LICENSE). See also [runtime notices](public/runtime/LICENSE.txt). Model weights, databases, credentials, node_modules and build outputs are excluded from source control.

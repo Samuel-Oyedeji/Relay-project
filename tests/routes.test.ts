@@ -49,3 +49,20 @@ test("inventory invariants", () => {
       }
     }
 });
+
+test("limits offers and validates unique sites, inventory and drive times", () => {
+  assert.throws(() => routes(seed, [...offers, offers[0]]), /Duplicate/);
+  assert.throws(
+    () => routes(seed, [...offers, { ...offers[0], id: 5 }]),
+    /travel minutes/,
+  );
+  assert.throws(() => routes(seed, [{ ...offers[0], free: -1 }]), /free/);
+  assert.throws(() => routes(seed, Array(9).fill(offers[0])), /seven/);
+  const [plan] = routes(seed, offers, {
+    courier: 4,
+    pickupAt: 1040,
+    handoff: 3,
+    drive: () => 4,
+  });
+  assert.equal(plan.finish, 1054);
+});
