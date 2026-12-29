@@ -1,10 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && mv dist/index.html dist/rescue.html",
   "outputDirectory": "dist",
   "functions": { "api/relay.mjs": { "maxDuration": 60 } },
   "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "rellay.site" }],
+      "destination": "/home/index.html"
+    },
+    { "source": "/", "destination": "/rescue.html" },
+    { "source": "/index.html", "destination": "/rescue.html" },
     { "source": "/config.js", "destination": "/api/relay?route=config.js" },
     {
       "source": "/agent-manifest.json",

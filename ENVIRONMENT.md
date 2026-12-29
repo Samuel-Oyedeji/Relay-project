@@ -1,6 +1,8 @@
 # Deploy Relay on Vercel
 
-Deploy **one project with five HTTPS domains**. Each hostname selects a different website, agent manifest and set of actions. Both local and hosted Relay use guest workspaces. The five sites share a workspace through the browser’s `relay_demo` cookie. Open them in the same browser profile to follow one rescue. Use a separate profile for an independent workspace.
+Attach **rellay.site** to the same Vercel project as the five HTTPS demo domains. The host-specific root rewrite serves the Relay homepage from `/home/index.html`. Keep the homepage out of ORIGINS. For another domain, change the host in vercel.json and set VITE_DEMO_ORIGINS to the five public origins in the order below before building.
+
+For the demo, each hostname selects a different website, agent manifest and set of actions. Both local and hosted Relay use guest workspaces. The five sites share a workspace through the browser’s `relay_demo` cookie. Open them in the same browser profile to follow one rescue. Use a separate profile for an independent workspace.
 
 ## 1. Choose the five addresses
 

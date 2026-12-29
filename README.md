@@ -12,7 +12,19 @@ Watch the blue paths as Palm Table checks partner capacity. Open **Agent activit
 
 ## Run here
 
-Open [Palm Table](http://localhost:4173). To restart a configured local workspace, run `npm run local` from this directory with ports 4173–4177 free. This builds the client, starts the project-local PostgreSQL instance and Qwen server if needed, and runs the five sites. The server binds to loopback. Use localhost consistently across tabs.
+Open the [Relay homepage](http://localhost:4178) or go straight to [Palm Table](http://localhost:4173). To restart a configured local workspace, run `npm run local` from this directory with ports 4173–4178 free. This builds the client, starts the project-local PostgreSQL instance and Qwen server if needed, and runs the five sites. The server binds to loopback. Use localhost consistently across tabs.
+
+## Connect an organization
+
+On the homepage select **Connect organization**. For a local agent example select **AI agent**, choose **Recipient** and enter `http://localhost:4174/agent-manifest.json`. Relay reads the brand and checks the front agent against the same-origin JSON network definition. No external code runs.
+
+For **Website**, publish the following at `/.well-known/relay.json` on your HTTPS site and enter its origin. Match the selected role exactly (Donor, Recipient or Courier). Meals represent available food for a donor or capacity for other roles.
+
+```json
+{"name":"Community Kitchen","role":"Recipient","meals":50}
+```
+
+Allow cross-origin GETs from the homepage on all published files. The browser sends no credentials. Refresh a saved entry to recheck the source or remove it from local storage. This private directory does not verify ownership, enroll partners in the simulation or dispatch real deliveries.
 
 ## Try the demo
 
@@ -51,6 +63,7 @@ npm run test:kit
 npm run test:degraded
 node tests/api.mjs
 npm run test:browser
+node tests/home.mjs
 npm run check:sites
 ~~~
 
