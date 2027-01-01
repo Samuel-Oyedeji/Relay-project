@@ -734,23 +734,19 @@ function App() {
                   ) : (
                     <>
                       {done ? (
-                        <a
+                        <button
                           className="primary"
-                          download="rescue.json"
-                          href={
-                            "data:application/json," +
-                            encodeURIComponent(
-                              JSON.stringify(
-                                { donation: d, plan: p, receipts: records },
-                                null,
-                                2,
-                              ),
-                            )
+                          onClick={() =>
+                            guard(async () => {
+                              const { downloadReceipt } =
+                                await import("./receipt");
+                              await downloadReceipt(d, p, records);
+                            })
                           }
                         >
                           <Download />
-                          Download receipts
-                        </a>
+                          Download receipt (PDF)
+                        </button>
                       ) : reserved && !issue ? (
                         <button
                           className="primary"
