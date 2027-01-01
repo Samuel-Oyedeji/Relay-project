@@ -3,7 +3,7 @@ export default function handler(req, res) {
   const site = sites.get(req.headers.host);
   if (!site) {
     res.statusCode = 404;
-    return res.end("Open one of the five Relay domains configured in ORIGINS.");
+    return res.end("Open one of the five Rellay domains configured in ORIGINS.");
   }
   const url = new URL(req.url, "https://" + req.headers.host);
   if (url.pathname === "/api/relay") {

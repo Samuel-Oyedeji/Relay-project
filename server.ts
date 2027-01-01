@@ -15,5 +15,5 @@ const port = Number(process.env.PORT || 4173) + 5;
 home.use(express.static("dist/home"));
 home.use(express.static("dist", { index: false }));
 home.listen(port, "127.0.0.1", () =>
-  console.log("Relay http://localhost:" + port),
+  console.log("Rellay http://localhost:" + port),
 );

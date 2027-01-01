@@ -18,7 +18,7 @@ try {
   await page.reload();
   await page.locator(".intro button").click();
   assert.match(await page.innerText(".saved"), /Cedar Kitchen/);
-  await page.route("https://example.org/.well-known/relay.json", (route) =>
+  await page.route("https://example.org/.well-known/rellay.json", (route) =>
     route.fulfill({
       json: { name: "Test Kitchen", role: "Donor", meals: 25 },
       headers: { "Access-Control-Allow-Origin": "*" },
@@ -36,8 +36,19 @@ try {
     375,
   );
   await page.screenshot({ path: "work/mobile-home.png" });
-  await page.click(".demo");
-  await page.getByText("Find recipients", { exact: true }).first().waitFor();
+  for (const link of [".demo", "#how .primary"]) {
+    const [demo] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.click(link),
+    ]);
+    await demo
+      .getByText("Find recipients", { exact: true })
+      .first()
+      .waitFor({ timeout: 5000 });
+    assert.equal(await demo.title(), "Palm Table · Rellay");
+    assert.equal(page.url(), "http://localhost:4178/");
+    await demo.close();
+  }
   console.log("Homepage OK");
 } finally {
   await browser.close();

@@ -143,7 +143,7 @@ function App() {
     return rec;
   }
   useEffect(() => {
-    document.title = names[id] + " · Relay";
+    document.title = names[id] + " · Rellay";
     load().catch((e) => E(e.message));
     runtime.catch((e) => E(e.message));
     const update = () => T((x) => x + 1),
@@ -412,7 +412,7 @@ function App() {
         <div className="wrap">
           <div className="logo">
             <img src="/relay.svg" />
-            Relay
+            Rellay
           </div>
           <button className="switch" onClick={() => M("sites")}>
             <Icon />

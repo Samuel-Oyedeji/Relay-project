@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Play,
+  ChevronDown,
+  Users,
   Globe,
   Bot,
   X,
@@ -53,17 +55,22 @@ function endpoint(value: string, agent: boolean) {
   )
     throw Error();
   if (!agent || u.pathname === "/")
-    u.pathname = agent ? "/agent-manifest.json" : "/.well-known/relay.json";
+    u.pathname = agent ? "/agent-manifest.json" : "/.well-known/rellay.json";
   return u.href;
 }
 async function read(url: string, agent: boolean, role: string): Promise<Link> {
-  const response = await fetch(url, {
+  const options: RequestInit = {
     credentials: "omit",
     redirect: "error",
     cache: "no-store",
     referrerPolicy: "no-referrer",
     signal: AbortSignal.timeout(8000),
-  });
+  };
+  let response = await fetch(url, options);
+  // Sites connected before the rename may still publish the old filename.
+  if (!agent && response.status === 404) {
+    response = await fetch(new URL("/.well-known/relay.json", url), options);
+  }
   if (!response.ok) throw Error();
   const data = await response.json();
   const name = agent ? data.brand : data.name;
@@ -126,9 +133,12 @@ function Connections() {
   });
   const [agent, mode] = useState(false),
     [role, choose] = useState(roles[0]),
-    [input, type] = useState(""),
+    [websiteUrl, setWebsiteUrl] = useState(""),
+    [agentUrl, setAgentUrl] = useState(""),
     [busy, wait] = useState(false),
     [msg, say] = useState("");
+  const input = agent ? agentUrl : websiteUrl;
+  const setInput = agent ? setAgentUrl : setWebsiteUrl;
   function save(next: Link[]) {
     set(next);
     try {
@@ -152,7 +162,7 @@ function Connections() {
       const link = await read(url, isAgent, kind);
       say(link.name + " connected.");
       save([link, ...links.filter((l) => l.url !== url)]);
-      if (value === input) type("");
+      if (value === input) setInput("");
     } catch {
       say(
         "Could not read " +
@@ -167,6 +177,7 @@ function Connections() {
       wait(false);
     }
   }
+  const UrlIcon = agent ? Bot : Globe;
   const sample = JSON.stringify(
     { name: "Your organization", role, meals: 50 },
     null,
@@ -176,8 +187,8 @@ function Connections() {
     <>
       <h2>Connect your organization</h2>
       <p>
-        Read public information into a private list saved in this browser.
-        Connections stay separate from the five demo sites.
+        Connections are saved only in this browser and stay separate from the
+        demo network.
       </p>
       <form
         onSubmit={(e) => {
@@ -204,25 +215,32 @@ function Connections() {
           </div>
           <label>
             Organization role
-            <select value={role} onChange={(e) => choose(e.target.value)}>
-              {roles.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
+            <span className="field">
+              <Users size={18} aria-hidden="true" />
+              <select value={role} onChange={(e) => choose(e.target.value)}>
+                {roles.map((r) => (
+                  <option key={r}>{r}</option>
+                ))}
+              </select>
+              <ChevronDown className="chevron" size={18} aria-hidden="true" />
+            </span>
           </label>
           <label>
             {agent ? "Agent manifest URL" : "Website URL"}
-            <input
-              required
-              type="url"
-              value={input}
-              onChange={(e) => type(e.target.value)}
-              placeholder={
-                agent
-                  ? "https://example.org/agent-manifest.json"
-                  : "https://example.org"
-              }
-            />
+            <span className="field">
+              <UrlIcon size={18} aria-hidden="true" />
+              <input
+                required
+                type="url"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  agent
+                    ? "https://example.org/agent-manifest.json"
+                    : "https://example.org"
+                }
+              />
+            </span>
           </label>
           <details>
             <summary>
@@ -234,19 +252,19 @@ function Connections() {
               <p>
                 Use an Agentic Web manifest with a brand and a network listing
                 name, front_man and hocon. The same-site JSON network file must
-                list the front agent in tools. Relay checks these files without
+                list the front agent in tools. Rellay checks these files without
                 running agent code.
               </p>
             ) : (
               <>
                 <p>
                   Edit the sample and publish it at{" "}
-                  <code>/.well-known/relay.json</code> on your domain. Set meals
-                  to your current offer or capacity.
+                  <code>/.well-known/rellay.json</code> on your domain. Set
+                  meals to your current offer or capacity.
                 </p>
                 <pre>{sample}</pre>
                 <a
-                  download="relay.json"
+                  download="rellay.json"
                   href={"data:application/json," + encodeURIComponent(sample)}
                 >
                   Download sample
@@ -310,7 +328,7 @@ function App() {
         <div className="wrap bar">
           <a className="logo" href="#">
             <img src="/relay.svg" width="38" />
-            Relay
+            Rellay
           </a>
           <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
             <a href="#how">How it works</a>
@@ -331,31 +349,38 @@ function App() {
         </div>
       </header>
       <main>
-        <section className="wrap hero">
-          <div className="intro">
-            <span className="tag">
-              <i /> Food rescue network
-            </span>
-            <h1>
-              Surplus food,
-              <br />
-              <em>in good hands.</em>
-            </h1>
-            <p>
-              Relay connects restaurants, charities and couriers through AI
-              agents that find homes for surplus meals and coordinate delivery.
-            </p>
-            <div className="actions">
-              <button className="primary" onClick={open}>
-                Connect organization <ArrowRight size={19} />
-              </button>
-              <a className="demo" href={sites[0]}>
-                <Play size={16} fill="currentColor" />
-                Try live demo
-              </a>
+        <section className="hero-background">
+          <div className="wrap hero">
+            <div className="intro">
+              <span className="tag">
+                <i /> Food rescue network
+              </span>
+              <h1>
+                Surplus food,
+                <br />
+                <em>in good hands.</em>
+              </h1>
+              <p>
+                Rellay’s AI agents match restaurants with charities and
+                coordinate courier pickups for surplus meals.
+              </p>
+              <div className="actions">
+                <button className="primary" onClick={open}>
+                  Connect organization <ArrowRight size={19} />
+                </button>
+                <a
+                  className="demo"
+                  href={sites[0]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Play size={16} fill="currentColor" />
+                  Try live demo
+                </a>
+              </div>
             </div>
+            <City />
           </div>
-          <City />
         </section>
         <section id="network">
           <div className="wrap">
@@ -374,7 +399,7 @@ function App() {
           </div>
         </section>
         <section className="wrap more" id="how">
-          <h2>How Relay works</h2>
+          <h2>How Rellay works</h2>
           <div className="steps">
             {[
               [
@@ -397,7 +422,12 @@ function App() {
               </article>
             ))}
           </div>
-          <a className="primary" href={sites[0]}>
+          <a
+            className="primary"
+            href={sites[0]}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Try live demo <ArrowRight size={18} />
           </a>
         </section>
@@ -405,12 +435,12 @@ function App() {
           <h2>Frequently asked questions</h2>
           {[
             [
-              "Can I try Relay without an account?",
+              "Can I try Rellay without an account?",
               "Yes. Start at Palm Table and open the other demo sites in the same browser to follow one simulated rescue. All five organizations are fictional.",
             ],
             [
               "What can I connect?",
-              "Connect a website with a public Relay JSON file or an Agentic Web manifest. Select Connect organization for setup instructions. Refresh a connection to read the latest published data.",
+              "Connect a website with a public Rellay JSON file or an Agentic Web manifest. Select Connect organization for setup instructions. Refresh a connection to read the latest published data.",
             ],
             [
               "Can I schedule a real pickup?",

@@ -1,7 +1,7 @@
 {
   "name": "relay-hackathon",
   "version": "1.0.0",
-  "description": "Relay food rescue sandbox",
+  "description": "Rellay food rescue sandbox",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "build": "vite build",

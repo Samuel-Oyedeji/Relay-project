@@ -1,4 +1,4 @@
-# Relay · Autonomous Food Rescue Network
+# Rellay · Autonomous Food Rescue Network
 
 A five-origin food rescue simulator. The public workspace is a guest sandbox with real browser agents, a deterministic route planner and persistent commitments. Every organization and delivery is fictional.
 
@@ -12,13 +12,13 @@ Watch the blue paths as Palm Table checks partner capacity. Open **Agent activit
 
 ## Run here
 
-Open the [Relay homepage](http://localhost:4178) or go straight to [Palm Table](http://localhost:4173). To restart a configured local workspace, run `npm run local` from this directory with ports 4173–4178 free. This builds the client, starts the project-local PostgreSQL instance and Qwen server if needed, and runs the five sites. The server binds to loopback. Use localhost consistently across tabs.
+Open the [Rellay homepage](http://localhost:4178) or go straight to [Palm Table](http://localhost:4173). To restart a configured local workspace, run `npm run local` from this directory with ports 4173–4178 free. This builds the client, starts the project-local PostgreSQL instance and Qwen server if needed, and runs the five sites. The server binds to loopback. Use localhost consistently across tabs.
 
 ## Connect an organization
 
-On the homepage select **Connect organization**. For a local agent example select **AI agent**, choose **Recipient** and enter `http://localhost:4174/agent-manifest.json`. Relay reads the brand and checks the front agent against the same-origin JSON network definition. No external code runs.
+On the homepage select **Connect organization**. For a local agent example select **AI agent**, choose **Recipient** and enter `http://localhost:4174/agent-manifest.json`. Rellay reads the brand and checks the front agent against the same-origin JSON network definition. No external code runs.
 
-For **Website**, publish the following at `/.well-known/relay.json` on your HTTPS site and enter its origin. Match the selected role exactly (Donor, Recipient or Courier). Meals represent available food for a donor or capacity for other roles.
+For **Website**, publish the following at `/.well-known/rellay.json` on your HTTPS site and enter its origin. Match the selected role exactly (Donor, Recipient or Courier). Meals represent available food for a donor or capacity for other roles.
 
 ```json
 {"name":"Community Kitchen","role":"Recipient","meals":50}
@@ -73,7 +73,7 @@ The browser test runs the full scenario including reload in an isolated Chrome p
 
 - [Browser orchestration](src/network.ts) loads the Cognizant reference engine. It resolves exact published partner networks after user consent and invokes their front agents. Each runs in the donor browser. The official action bridge reads live site state on the owning origin.
 - [RelayKit](packages/relaykit/index.ts) filters infeasible handoff schedules and ranks routes by meals served, stops and drive time. [Tests](tests/routes.test.ts) show how to use the functions independently.
-- [The site API](backend/sites.mjs) serves per-origin manifests, network JSON, guest workspaces, reservations, versions, expiry and receipts. PostgreSQL advisory locks serialize concurrent changes to each site's scenario record. The client sends reviewed commitments through a Relay-specific cross-origin JSON API. The runtime bridge handles reads. No LLM has direct database access.
+- [The site API](backend/sites.mjs) serves per-origin manifests, network JSON, guest workspaces, reservations, versions, expiry and receipts. PostgreSQL advisory locks serialize concurrent changes to each site's scenario record. The client sends reviewed commitments through a Rellay-specific cross-origin JSON API. The runtime bridge handles reads. No LLM has direct database access.
 - [The model gateway](backend/gateway.mjs) caps requests and forwards inference to local llama.cpp or OpenRouter. [The UI](src/main.tsx) displays operational state, approval prompts and receipts. [The map](src/Map.tsx) is original illustrative SVG with synthetic journey times.
 - [Product specification](Relay-MVP.md) describes the broader target. The five sites share one trusted server and database. The demo uses cookies shared across localhost ports, one active donation per workspace, a fixed 17:30 van, one category, a fixed referral list, a session-only activity trace and explicit batch approval. Quick fill parses quantities and times locally. No uploads, actual dispatch, safety certification, third-party account provisioning or real partner integrations are included.
 - For public hosting use HTTPS, five same-site subdomains and reverse proxies preserving the Host header, configure ORIGINS and COOKIE_DOMAIN, restrict access to the database and inference gateway, and use unique credentials. Before real operations replace shared sandbox trust with separate identity and resource boundaries, add independent authorization of commitments, durable audit logging, incident handling and qualified food-handling review.

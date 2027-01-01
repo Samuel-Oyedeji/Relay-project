@@ -16,7 +16,10 @@ function Tree({ x, y, s = 1 }) {
 function Building({ x, y, w, h, d = 50, shop = false, heart = false }) {
   const face = shop || heart;
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g
+      className={face ? "landmark" : undefined}
+      transform={`translate(${x} ${y})`}
+    >
       <path
         d={`M0 0l${w} ${w / 2}  ${d + 24} ${-d / 2 - 10} -${w} ${-w / 2}Z`}
         fill="#b7d3ed"
@@ -143,7 +146,7 @@ export function City() {
         </filter>
       </defs>
       <g mask="url(#edge)">
-        <rect width="660" height="520" fill="#edf5ff" />
+        <rect width="660" height="520" fill="#e3effe" />
         <g stroke="#fff" strokeWidth="32">
           {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
             <path
@@ -193,7 +196,11 @@ export function City() {
       ].map(([x, y, s]) => (
         <Tree key={x} x={x} y={y} s={s} />
       ))}
-      <g transform="translate(280 335)" strokeLinejoin="round">
+      <g
+        className="landmark"
+        transform="translate(280 335)"
+        strokeLinejoin="round"
+      >
         <ellipse cx="59" cy="18" rx="70" ry="23" fill="#84afe0" opacity=".35" />
         <path d="M0 0v-49l42 -21 57 29 23 26v20L42 42Z" fill="#0a49c8" />
         <path d="M0 0v-49l57 29v49Z" fill="#2579ff" />
