@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { codes } from "../packages/relaykit/sites.mjs";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
@@ -56,7 +57,26 @@ try {
       .waitFor({ timeout: 5000 });
     await demo.close();
   }
-  console.log("Homepage OK");
+  assert.equal(
+    await page.locator('link[rel="icon"]').getAttribute("href"),
+    "/relay.svg",
+  );
+  const workspace = await browser.newPage();
+  for (const [i, code] of codes.entries()) {
+    await workspace.goto(
+      await page.locator(".partners a").nth(i).getAttribute("href"),
+    );
+    await workspace.waitForSelector(
+      `link[rel="icon"][href="/favicons/${code}.svg"]`,
+      { state: "attached", timeout: 5000 },
+    );
+    await workspace.evaluate(async () => {
+      const icon = new Image();
+      icon.src = document.querySelector('link[rel="icon"]').href;
+      await icon.decode();
+    });
+  }
+  console.log("Homepage and partner icons OK");
 } finally {
   await browser.close();
 }

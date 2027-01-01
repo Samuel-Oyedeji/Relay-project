@@ -38,6 +38,8 @@ import "@fontsource-variable/inter";
 
 import "./style.css";
 const { origins, id, model } = window.relay;
+document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href =
+  `/favicons/${codes[id]}.svg`;
 const chat = document.getElementById("assistant")!;
 document.getElementById("close-chat")!.onclick = () => (chat.hidden = true);
 const go = (i: number) => window.open(origins[i], "_blank", "noopener");
