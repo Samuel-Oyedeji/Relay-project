@@ -59,7 +59,6 @@ nav {
 nav .wrap,
 .right,
 .logo,
-.crumb,
 .hero,
 .deadline,
 .legend,
@@ -109,13 +108,6 @@ nav .wrap {
   color: var(--green);
   font-size: 13px;
 }
-.crumb {
-  margin: 28px 0 24px;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.crumb > span:first-child,
 .badge {
   display: inline-flex;
   align-items: center;
@@ -137,10 +129,6 @@ nav .wrap {
   border-radius: 50%;
   background: #d89423;
 }
-#root .crumb button {
-  margin-left: auto;
-  font-size: 13px;
-}
 .eyebrow {
   font-size: 12px;
   font-weight: 700;
@@ -152,6 +140,9 @@ nav .wrap {
 .badge {
   color: var(--green);
   background: #dff0e4;
+}
+main.wrap:not(.canvas) {
+  padding-top: clamp(20px, 4vw, 48px);
 }
 .hero {
   justify-content: space-between;
@@ -642,14 +633,6 @@ progress {
     height: 32px;
     font-size: 11px;
   }
-  .crumb {
-    margin: 18px 0;
-    gap: 7px;
-    font-size: 11px;
-  }
-  #root .crumb button {
-    font-size: 11px;
-  }
   .deadline i,
   .deadline strong small {
     display: none !important;
@@ -888,7 +871,6 @@ dialog {
 .canvas .panel,
 .canvas .feed,
 .canvas .bottom,
-.canvas .crumb,
 .canvas > .warn {
   background: #ffffffed;
   backdrop-filter: blur(24px) saturate(155%);
@@ -1020,22 +1002,6 @@ dialog {
   height: 20px;
   background: var(--line);
 }
-.canvas .crumb {
-  position: absolute;
-  top: var(--gutter);
-  right: var(--gutter);
-  margin: 0;
-  border-radius: 24px;
-  padding: 8px 15px 8px 9px;
-  z-index: 2;
-}
-.canvas .crumb > span:first-child {
-  border-radius: 16px;
-}
-.canvas .crumb button {
-  padding-left: 10px !important;
-  border-left: 1px solid #ddd !important;
-}
 .canvas .maptag {
   top: var(--gutter);
   left: 46px;
@@ -1145,7 +1111,6 @@ dialog {
   font-size: 13px;
 }
 @media (max-width: 1100px) {
-  .canvas .crumb > span:nth-child(2),
   .canvas .feed header h2 {
     display: none;
   }
@@ -1194,12 +1159,6 @@ dialog {
   }
   .canvas .bottom {
     margin: 0 auto;
-  }
-  .canvas .crumb {
-    top: 12px;
-    right: 12px;
-    padding: 4px 9px 4px 4px;
-    gap: 7px;
   }
   .canvas .maptag {
     left: 12px;
@@ -1295,9 +1254,6 @@ dialog {
   }
   #root .canvas .marker b {
     white-space: nowrap;
-  }
-  .canvas .crumb .dot {
-    display: none;
   }
 }
 .canvas .geo > svg {

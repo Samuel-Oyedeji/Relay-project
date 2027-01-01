@@ -409,7 +409,7 @@ for (const [id, url] of origins.entries()) {
           return res
             .status(429)
             .type("text")
-            .send("Hourly demo allowance reached.");
+            .send("Hourly request limit reached.");
       }
       next();
     },

@@ -28,7 +28,7 @@ summary {
 }
 button,
 .primary,
-.demo,
+.workspace-link,
 .logo,
 .partners a,
 .tag {
@@ -47,7 +47,7 @@ button:disabled {
   cursor: wait;
 }
 .primary,
-.demo {
+.workspace-link {
   font-size: 15px;
   padding: 0 23px;
   height: 54px;
@@ -65,19 +65,19 @@ button:disabled {
 .primary:hover {
   background: #0359cf;
 }
-.demo {
+.workspace-link {
   box-shadow: 0 3px 8px #2049850d;
   border: 1px solid #ccd8e9;
   background: white;
 }
-.demo svg,
+.workspace-link svg,
 em,
 nav a:hover,
 .partners a:hover,
 details a {
   color: var(--blue);
 }
-.demo:hover,
+.workspace-link:hover,
 .saved button:hover {
   background: #eff6ff;
 }

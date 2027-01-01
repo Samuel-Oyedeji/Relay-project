@@ -345,7 +345,7 @@ function App() {
     site: names[partner],
     sites: "Partner sites",
     release: "Release this plan?",
-    reset: "Reset sandbox?",
+    reset: "Reset workspace?",
     availability: "Manage intake",
     correct: "Verify recount",
     receipt: "Confirm handoff",
@@ -443,16 +443,6 @@ function App() {
         </div>
       </nav>
       <main className={id ? "wrap" : "wrap canvas"}>
-        <div className="crumb">
-          <span>
-            <span className="dot" /> Sandbox
-          </span>
-          <span>Simulated deliveries</span>
-          <button onClick={() => M("reset")}>
-            <RotateCcw />
-            Reset demo
-          </button>
-        </div>
         {error && (
           <div role="alert" className="warn">
             {error}
@@ -849,7 +839,7 @@ function App() {
               Start blank
             </button>
           )}
-          <small>Demo time · Lagos, Nigeria</small>
+          <small>Lagos, Nigeria</small>
         </div>
       </main>
       {modal && (
@@ -863,7 +853,10 @@ function App() {
           {error && <p className="warn">{error}</p>}
           {modal === "account" && (
             <>
-              <p>{model} · Guest sandbox</p>
+              <p>{model} · Guest session</p>
+              <button className="row" onClick={() => M("reset")}>
+                Reset workspace <RotateCcw />
+              </button>
               <button
                 className="row"
                 onClick={() => {
@@ -919,11 +912,10 @@ function App() {
           {modal === "reset" && (
             <>
               <p>
-                Start a new guest sandbox on all five sites. Your current
-                sandbox will expire automatically. Refresh other tabs after
-                resetting.
+                Start a fresh session across all five sites. You’ll lose access
+                to the current rescue. Refresh other open tabs after resetting.
               </p>
-              {buttons("Reset demo", async () => {
+              {buttons("Reset workspace", async () => {
                 await api("reset");
                 location.href = origins[0];
               })}
@@ -994,7 +986,7 @@ function App() {
               </label>
               <label className="check">
                 <input type="checkbox" required />I confirm these are sealed
-                packs suitable for this simulated rescue.
+                packs suitable for donation.
               </label>
               <button className="primary">Save donation</button>
             </form>
@@ -1003,8 +995,9 @@ function App() {
             <>
               <p>
                 Check intake and van availability for {money(d.qty)} in Yaba.
-                Each selected site receives the meal count and category. Allow
-                follow-up availability checks for this plan.
+                Selected sites receive the meal count and category for this
+                search and follow-up checks. Pickups and deliveries are
+                simulated.
               </p>
               {[1, 2, 4].map((i) => (
                 <label key={i} className="check">

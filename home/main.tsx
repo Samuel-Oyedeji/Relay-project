@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
   ArrowUpRight,
-  Play,
   ChevronDown,
   Users,
   Globe,
@@ -188,7 +187,7 @@ function Connections() {
       <h2>Connect your organization</h2>
       <p>
         Connections are saved only in this browser and stay separate from the
-        demo network.
+        partner network.
       </p>
       <form
         onSubmit={(e) => {
@@ -332,7 +331,7 @@ function App() {
           </a>
           <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
             <a href="#how">How it works</a>
-            <a href="#network">Demo network</a>
+            <a href="#network">Network</a>
             <a href="#faq">FAQ</a>
           </nav>
           <button className="primary" onClick={open}>
@@ -369,13 +368,13 @@ function App() {
                   Connect organization <ArrowRight size={19} />
                 </button>
                 <a
-                  className="demo"
+                  className="workspace-link"
                   href={sites[0]}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Play size={16} fill="currentColor" />
-                  Try live demo
+                  <ArrowUpRight size={18} />
+                  Open workspace
                 </a>
               </div>
             </div>
@@ -384,7 +383,7 @@ function App() {
         </section>
         <section id="network">
           <div className="wrap">
-            <h2>Meet the demo network</h2>
+            <h2>Meet the network</h2>
             <div className="partners">
               {names.map((n, i) => {
                 const Icon = icons[i];
@@ -404,11 +403,11 @@ function App() {
             {[
               [
                 "Offer surplus food",
-                "Open the live demo as Palm Table, a restaurant with 120 meals to donate. Choose Find recipients to approve the first three contacts.",
+                "Enter the number of meals, pickup window and handling requirements. Choose which organizations your agents can contact.",
               ],
               [
                 "Check availability",
-                "Agents check how many meals each partner can accept or transport. Try reducing Cedar’s capacity to 20 and recheck to see a referral.",
+                "Agents check how many meals each partner can accept or transport. If capacity falls short, you can approve a referral to another charity.",
               ],
               [
                 "Approve the route",
@@ -428,7 +427,7 @@ function App() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Try live demo <ArrowRight size={18} />
+            Open workspace <ArrowRight size={18} />
           </a>
         </section>
         <section className="wrap more" id="faq">
@@ -436,7 +435,7 @@ function App() {
           {[
             [
               "Can I try Rellay without an account?",
-              "Yes. Start at Palm Table and open the other demo sites in the same browser to follow one simulated rescue. All five organizations are fictional.",
+              "Yes. Open Palm Table and use Partner sites to follow the same rescue across all five fictional organizations in your browser.",
             ],
             [
               "What can I connect?",
@@ -444,7 +443,7 @@ function App() {
             ],
             [
               "Can I schedule a real pickup?",
-              "No. Connections are read-only and stored in this browser. Only the five demo sites participate in simulated deliveries.",
+              "No. Pickups and deliveries are simulated. Connecting a website or agent gives Rellay read-only access to its public information.",
             ],
           ].map(([q, a]) => (
             <details key={q}>

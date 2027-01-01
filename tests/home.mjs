@@ -8,6 +8,7 @@ try {
   page.setDefaultTimeout(5000);
   await page.goto("http://localhost:4178");
   await page.waitForSelector("h1");
+  assert.doesNotMatch(await page.innerText("body"), /\b(demo|sandbox)\b/i);
   await page.screenshot({ path: "work/home.png" });
   await page.locator(".intro button").click();
   await page.getByText("AI agent", { exact: true }).click();
@@ -36,7 +37,7 @@ try {
     375,
   );
   await page.screenshot({ path: "work/mobile-home.png" });
-  for (const link of [".demo", "#how .primary"]) {
+  for (const link of [".workspace-link", "#how .primary"]) {
     const [demo] = await Promise.all([
       page.waitForEvent("popup"),
       page.click(link),
@@ -47,6 +48,12 @@ try {
       .waitFor({ timeout: 5000 });
     assert.equal(await demo.title(), "Palm Table · Rellay");
     assert.equal(page.url(), "http://localhost:4178/");
+    assert.doesNotMatch(await demo.innerText("body"), /\b(demo|sandbox)\b/i);
+    await demo.getByRole("button", { name: "Workspace settings" }).click();
+    await demo.getByRole("button", { name: "Reset workspace" }).click();
+    await demo
+      .getByText("Reset workspace?", { exact: true })
+      .waitFor({ timeout: 5000 });
     await demo.close();
   }
   console.log("Homepage OK");
